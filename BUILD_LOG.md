@@ -31,3 +31,27 @@
 **Tomorrow:**
 
 - Build the single-source-of-truth typed pricing & tier catalog (`src/lib/pricing/models.ts`), `MODEL_TIERS.md`, and the deterministic cost engine with unit tests proving lever ordering and no double-counting.
+
+## Day 2 — 2026-12-18
+
+**Hours worked:** 2.5
+
+**Shipped today:**
+
+- Built the single-source-of-truth typed pricing and capability tier catalog in `src/lib/pricing/models.ts` (20 models across 7 providers: OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq, and Together AI) matching `PRICING_SOURCES.md` 1:1.
+- Added Zod workload validation schemas in `src/lib/schemas/workload.ts`.
+- Documented task-specific model capability tiers and benchmark/doc sources (Artificial Analysis, LMArena, SWE-bench, and official provider docs) in `MODEL_TIERS.md`.
+- Implemented the deterministic cost engine in `src/lib/engine/cost-engine.ts` with ordered levers (`downgrade -> routing -> caching -> batch -> committed 20%`), task-dependent routing splits, provider-specific cache thresholds/write multipliers/storage fees, non-stacking batch guardrails, top-3 model options per line, and efficiency band classification (`high_savings` > $1,000/mo, `already_efficient` < $50/mo).
+- Added 8 unit tests in `src/lib/__tests__/cost-engine.test.ts` verifying base cost, quality tier enforcement, cache min-token thresholds, batch splits, task routing, no-double-counting (`combined < sum(independent)` and `sum(levers) === monthlySavings`), and edge cases.
+
+**Learned:**
+
+- Computing caching and batch inside each sub-stream (primary vs. routed small model) makes marginal lever attribution exact so `sum(levers)` always reconciles to `currentMonthlyCost - optimisedMonthlyCost` to the cent.
+
+**Stuck on:**
+
+- Still need to connect live Supabase/Resend/Gemini env vars on Vercel and complete customer outreach.
+
+**Tomorrow:**
+
+- Build the Day 3 multi-line workload form (`localStorage` persistence, field-level accessible errors) and results dashboard with lever contribution chart, per-line table, top-3 options, and honest high/low-savings states.
