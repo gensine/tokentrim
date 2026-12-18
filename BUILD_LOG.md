@@ -55,3 +55,26 @@
 **Tomorrow:**
 
 - Build the Day 3 multi-line workload form (`localStorage` persistence, field-level accessible errors) and results dashboard with lever contribution chart, per-line table, top-3 options, and honest high/low-savings states.
+
+## Day 3 — 2026-12-18
+
+**Hours worked:** 2.5
+
+**Shipped today:**
+
+- Built `src/lib/storage/workload-storage.ts` using `useSyncExternalStore` + Zod validation so multi-line form state persists across reloads and recovers safely from empty or corrupt `localStorage` data.
+- Built the accessible multi-line workload form (`src/components/WorkloadForm.tsx`) with linked Provider/Model selectors (7 providers, 20 models), task type, quality requirement, token/request counts, cache/batch percentages, quick sample loaders (high-spend and lean stack), and inline `aria-describedby` field errors.
+- Built the results dashboard (`src/components/ResultsDashboard.tsx` & `src/components/LeverChart.tsx`) displaying headline monthly/annual savings, sequential lever contribution chart (explicitly stating the 20% committed capacity and task-routing assumptions), per-line recommendations with expandable top-3 model comparisons, high-savings (>$1,000/mo) Meterline CTA, and honest low-savings (<$50/mo) price-drop alert UI.
+- Added 2 persistence unit tests in `src/lib/__tests__/workload-storage.test.ts`; all 11 tests, lint, formatting, type-check, and production build pass.
+
+**Learned:**
+
+- React 19's `eslint-plugin-react-hooks` (`react-hooks/set-state-in-effect`) flags hydrating `localStorage` via `useEffect` + `setState`; switching to `useSyncExternalStore` with a cached client snapshot avoids cascading renders and keeps SSR/CSR hydration clean.
+
+**Stuck on:**
+
+- Still need live Supabase, Resend, and Gemini credentials configured for Day 4 & Day 5 backend routes, plus the 3 customer conversations.
+
+**Tomorrow:**
+
+- Build Day 4 plain-English intake endpoint (Gemini Flash + Zod validation + timeout + manual fallback + kill switch), review/edit step with `inferred` badges, rate limiting, $5/day spend cap, and `PROMPTS.md`.
