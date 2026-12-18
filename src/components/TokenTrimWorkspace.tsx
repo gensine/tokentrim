@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { PlainEnglishIntake } from "@/components/PlainEnglishIntake";
 import { ResultsDashboard } from "@/components/ResultsDashboard";
 import { WorkloadForm, type LineFieldErrors } from "@/components/WorkloadForm";
 import { analyzeWorkload } from "@/lib/engine/cost-engine";
@@ -83,6 +84,7 @@ export function TokenTrimWorkspace() {
     getWorkloadServerSnapshot
   );
 
+  const manualSectionRef = useRef<HTMLElement | null>(null);
   const [draftLines, setDraftLines] = useState<WorkloadLine[] | null>(null);
   const [submittedOverride, setSubmittedOverride] = useState<WorkloadLine[] | null>(null);
   const [errorsByLineId, setErrorsByLineId] = useState<Record<string, LineFieldErrors>>({});
@@ -131,6 +133,18 @@ export function TokenTrimWorkspace() {
     setSubmittedOverride(DEFAULT_WORKLOAD_LINES);
   }
 
+  function handleConfirmIntake(confirmedLines: WorkloadLine[]) {
+    setDraftLines(null);
+    setErrorsByLineId({});
+    setValidationBanner(null);
+    saveWorkloadToStorage(confirmedLines);
+    setSubmittedOverride(confirmedLines);
+  }
+
+  function handleFallbackToManual() {
+    manualSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   const summary = useMemo(() => {
     try {
       const check = validateLines(linesForResults);
@@ -143,7 +157,12 @@ export function TokenTrimWorkspace() {
 
   return (
     <div className="space-y-10">
-      <section aria-label="Workload configuration">
+      <PlainEnglishIntake
+        onConfirmLines={handleConfirmIntake}
+        onFallbackToManual={handleFallbackToManual}
+      />
+
+      <section ref={manualSectionRef} aria-label="Workload configuration">
         {validationBanner && (
           <div
             role="alert"
