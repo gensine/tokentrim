@@ -78,3 +78,27 @@
 **Tomorrow:**
 
 - Build Day 4 plain-English intake endpoint (Gemini Flash + Zod validation + timeout + manual fallback + kill switch), review/edit step with `inferred` badges, rate limiting, $5/day spend cap, and `PROMPTS.md`.
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** 2.5
+
+**Shipped today:**
+
+- Built `src/lib/intake/intake-schema.ts` with strict Zod validation, `isWorkloadDescription` gate, `1,500`-char cap, and `resolveAmbiguousModel` mapping legacy/vague names (`GPT-4-class`, `Claude Sonnet`, `Llama 70B`) to concrete catalog models while forcing `"inferred"` markers.
+- Built `src/lib/security/guardrails.ts` and `supabase/schema.sql` (`daily_spend` table) implementing per-IP sliding-window rate limiting and a hard `$5.00/day` + `500 req/day` LLM spend cap (`$0.0075` worst-case bound per call).
+- Built server-side Gemini intake client (`src/lib/intake/gemini-intake.ts`) and `/api/intake` route (`src/app/api/intake/route.ts`) with `10s` timeout, `AI_INTAKE_ENABLED` kill switch, JSON fence stripping, and deterministic manual fallback responses.
+- Built `src/components/PlainEnglishIntake.tsx` with the editable review-before-calculation step, `inferred` badges, and manual fallback focus handling.
+- Added 7 unit tests in `src/lib/__tests__/intake.test.ts` (valid JSON, ambiguous model mapping, invalid/out-of-range rejection, garbage text, kill switch, daily spend cap, malformed upstream JSON + rate limit) and documented prompts + failure cases in `PROMPTS.md`.
+
+**Learned:**
+
+- Without an explicit `isWorkloadDescription` boolean gate in the structured schema, JSON mode nudges the LLM to hallucinate fake token volumes for gibberish or off-topic prompts; validating both the boolean flag and strict numeric bounds in Zod prevents silent junk drafts.
+
+**Stuck on:**
+
+- Need live `GEMINI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `RESEND_API_KEY` env vars plus the 3 customer conversations for Day 5.
+
+**Tomorrow:**
+
+- Build Day 5 lead capture + Supabase persistence, Resend transactional report email, PII-stripped public share URL (`/r/[id]`), dynamic OG image (`/r/[id]/opengraph-image`), and price-drop alert endpoint.
